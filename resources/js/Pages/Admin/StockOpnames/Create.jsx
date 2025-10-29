@@ -1,0 +1,204 @@
+import { Head, useForm } from "@inertiajs/react";
+import React from "react";
+import Swal from "sweetalert2";
+import AdminLayout from "../../../Layouts/AdminLayout";
+
+export default function StockOpnameCreate({ products }) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        opname_date: "",
+        status: "pending",
+        products: products.map((product) => ({
+            product_id: product.id,
+            physical_quantity: 0,
+        })),
+    });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        post("/admin/stock-opnames", {
+            onSuccess: () => {
+                Swal.fire({
+                    title: "Success!",
+                    text: "Stock Opname berhasil dibuat.",
+                    icon: "success",
+                    timer: 1500,
+                    showConfirmButton: false,
+                });
+                reset();
+            },
+        });
+    };
+
+    const handleChange = (e) => {
+        setData(e.target.name, e.target.value);
+    };
+
+    const handleProductChange = (index, field, value) => {
+        const updatedProducts = [...data.products];
+        updatedProducts[index][field] = value;
+        setData("products", updatedProducts);
+    };
+
+    const handleBack = () => {
+        window.history.back();
+    };
+
+    return (
+        <>
+            <Head>
+                <title>Create Stock Opname - EasyPOS</title>
+            </Head>
+            <AdminLayout>
+                <div className="container-fluid">
+                    <div className="row justify-content-center">
+                        <div className="col-md-8 col-lg-6">
+                            <div className="card border rounded shadow border-top-success">
+                                <div className="card-header d-flex justify-content-between align-items-center">
+                                    <button
+                                        className="btn btn-sm btn-secondary"
+                                        onClick={handleBack}
+                                    >
+                                        <i className="bi bi-arrow-left"></i>{" "}
+                                        Back
+                                    </button>
+                                    <span className="fw-bold">
+                                        <i className="bi bi-clipboard"></i> Add
+                                        New Stock Opname
+                                    </span>
+                                </div>
+
+                                <div className="card-body">
+                                    <form onSubmit={handleSubmit}>
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Opname Date
+                                            </label>
+                                            <input
+                                                className={`form-control ${
+                                                    errors.opname_date
+                                                        ? "is-invalid"
+                                                        : ""
+                                                }`}
+                                                type="date"
+                                                name="opname_date"
+                                                value={data.opname_date}
+                                                onChange={handleChange}
+                                            />
+                                            {errors.opname_date && (
+                                                <div className="alert alert-danger mt-2">
+                                                    {errors.opname_date}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {errors.products && (
+                                            <div className="alert alert-danger mt-2">
+                                                {Array.isArray(errors.products)
+                                                    ? errors.products.join(", ")
+                                                    : errors.products}
+                                            </div>
+                                        )}
+
+                                        <div className="mt-4">
+                                            <h5 className="fw-bold">
+                                                Products
+                                            </h5>
+                                            {data.products.map(
+                                                (item, index) => (
+                                                    <div
+                                                        className="form-group mt-3"
+                                                        key={item.product_id}
+                                                    >
+                                                        <label>
+                                                            {
+                                                                products[index]
+                                                                    .name
+                                                            }
+                                                        </label>
+                                                        <input
+                                                            className={`form-control ${
+                                                                errors[
+                                                                    `products.${index}.physical_quantity`
+                                                                ]
+                                                                    ? "is-invalid"
+                                                                    : ""
+                                                            }`}
+                                                            type="number"
+                                                            value={
+                                                                item.physical_quantity
+                                                            }
+                                                            onChange={(e) =>
+                                                                handleProductChange(
+                                                                    index,
+                                                                    "physical_quantity",
+                                                                    e.target
+                                                                        .value
+                                                                )
+                                                            }
+                                                        />
+
+                                                        {errors[
+                                                            `products.${index}.physical_quantity`
+                                                        ] && (
+                                                            <div className="alert alert-danger mt-2">
+                                                                {
+                                                                    products[
+                                                                        index
+                                                                    ].name
+                                                                }
+                                                                :{" "}
+                                                                {
+                                                                    errors[
+                                                                        `products.${index}.physical_quantity`
+                                                                    ]
+                                                                }
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )
+                                            )}
+                                        </div>
+                                        <div className="d-flex justify-content-end mt-4">
+                                            <button
+                                                className="btn btn-success me-2"
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {processing ? (
+                                                    <>
+                                                        <div
+                                                            className="spinner-border spinner-border-sm text-light me-2"
+                                                            role="status"
+                                                        >
+                                                            <span className="visually-hidden">
+                                                                Loading...
+                                                            </span>
+                                                        </div>
+                                                        Loading...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <i className="bi bi-save"></i>{" "}
+                                                        Save
+                                                    </>
+                                                )}
+                                            </button>
+                                            <button
+                                                className="btn btn-warning"
+                                                type="button"
+                                                onClick={() => reset()}
+                                            >
+                                                <i className="bi bi-arrow-counterclockwise"></i>{" "}
+                                                Reset
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </AdminLayout>
+        </>
+    );
+}
